@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} | FindIt{% endblock %}
+{% block content %}
+<section class="narrow-panel">
+    <p class="eyebrow">Community report</p>
+    <h1>{{ page_title }}</h1>
+    <p>Do not include private contact details, passwords, or sensitive identity information.</p>
+    <form method="post" enctype="multipart/form-data" class="form-card">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="button button-primary" type="submit">Save report</button>
+    </form>
+</section>
+{% endblock %}

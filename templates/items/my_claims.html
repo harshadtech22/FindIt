@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}My claims | FindIt{% endblock %}
+{% block content %}
+<section class="page-heading"><h1>Claims you sent</h1></section>
+<div class="simple-list">
+    {% for claim in claims %}
+        <div class="simple-list-row">
+            <div>
+                <strong><a href="{% url 'item_detail' claim.item.pk %}">{{ claim.item.title }}</a></strong>
+                <p class="muted">{{ claim.created_at|date:"d M Y, H:i" }} · {{ claim.message|truncatewords:16 }}</p>
+            </div>
+            <span class="status status-{{ claim.status|lower }}">{{ claim.get_status_display }}</span>
+        </div>
+    {% empty %}
+        <p>You have not sent any claims yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

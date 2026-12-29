@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} | FindIt{% endblock %}
+{% block content %}
+<a class="text-link" href="{% if item.item_type == 'LOST' %}{% url 'lost_items' %}{% else %}{% url 'found_items' %}{% endif %}">← Back to listings</a>
+<section class="detail-layout">
+    <div>
+        {% if item.image %}<img class="detail-image" src="{{ item.image.url }}" alt="Photo of {{ item.title }}">{% else %}<div class="detail-placeholder">No photo provided</div>{% endif %}
+    </div>
+    <div class="detail-panel">
+        <span class="pill {% if item.item_type == 'LOST' %}pill-lost{% else %}pill-found{% endif %}">{{ item.get_item_type_display }}</span>
+        <h1>{{ item.title }}</h1>
+        {% if item.is_resolved %}<p class="message success">This report has been marked resolved.</p>{% endif %}
+        <p>{{ item.description }}</p>
+        <dl class="detail-list">
+            <dt>Category</dt><dd>{{ item.get_category_display }}</dd>
+            <dt>Location</dt><dd>{{ item.location }}</dd>
+            <dt>Date</dt><dd>{{ item.event_date|date:"d M Y" }}</dd>
+            <dt>Reported by</dt><dd>{{ item.owner.username }}</dd>
+        </dl>
+        {% if user.is_authenticated and user == item.owner %}
+            <div class="hero-actions">
+                <a class="button button-primary" href="{% url 'item_update' item.pk %}">Edit report</a>
+                <a class="button button-light" href="{% url 'item_delete' item.pk %}">Delete</a>
+                <a class="button button-light" href="{% url 'item_claims' item.pk %}">View claims</a>
+            </div>
+        {% elif not item.is_resolved %}
+            {% if user.is_authenticated %}
+                {% if already_claimed %}<p class="message info">You have already submitted a claim for this report.</p>
+                {% else %}
+                    <h2>Send a claim to the report owner</h2>
+                    <form method="post" action="{% url 'claim_create' item.pk %}" class="form-card">
+                        {% csrf_token %}
+                        {{ claim_form.as_p }}
+                        <button class="button button-primary" type="submit">Send claim</button>
+                    </form>
+                {% endif %}
+            {% else %}
+                <p><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in</a> to send a claim.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

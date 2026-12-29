@@ -1,20 +1,40 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>FindIt | Lost & Found</title>
-</head>
-
-<body>
-
-    <h1>Welcome to FindIt</h1>
-
-    <p>Lost something? Found something?</p>
-
-    <h2>FindIt connects people and helps
-       reunite them with their belongings.</h2>
-
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}FindIt | Lost & Found{% endblock %}
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">A community-powered lost & found board</p>
+    <h1>Lost something?<br><span>Found something?</span></h1>
+    <p class="hero-copy">Share a report, search nearby listings, and help an item find its way home.</p>
+    <div class="hero-actions">
+        <a class="button button-primary" href="{% url 'item_create' %}">Report an item</a>
+        <a class="button button-light" href="{% url 'found_items' %}">Browse found items</a>
+    </div>
+</section>
+<section class="stats-grid">
+    <a class="stat-card" href="{% url 'lost_items' %}">
+        <span class="stat-number">{{ lost_count }}</span><span>Open lost reports</span>
+    </a>
+    <a class="stat-card" href="{% url 'found_items' %}">
+        <span class="stat-number">{{ found_count }}</span><span>Open found reports</span>
+    </a>
+</section>
+<section class="section-heading">
+    <div><p class="eyebrow">Recently added</p><h2>Latest community reports</h2></div>
+    <a class="text-link" href="{% url 'lost_items' %}">Browse reports</a>
+</section>
+<div class="card-grid">
+    {% for item in latest_items %}
+        <article class="item-card">
+            {% if item.image %}<img class="item-thumb" src="{{ item.image.url }}" alt="Photo of {{ item.title }}">{% else %}<div class="item-placeholder">No photo</div>{% endif %}
+            <div class="item-card-body">
+                <span class="pill {% if item.item_type == 'LOST' %}pill-lost{% else %}pill-found{% endif %}">{{ item.get_item_type_display }}</span>
+                <h3><a href="{% url 'item_detail' item.pk %}">{{ item.title }}</a></h3>
+                <p class="muted">{{ item.get_category_display }} · {{ item.location }}</p>
+                <a class="text-link" href="{% url 'item_detail' item.pk %}">View report →</a>
+            </div>
+        </article>
+    {% empty %}
+        <p class="empty-state">No reports yet. Be the first to add one.</p>
+    {% endfor %}
+</div>
+{% endblock %}

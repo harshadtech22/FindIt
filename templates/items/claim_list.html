@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Claims for {{ item.title }} | FindIt{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">Report owner tools</p>
+    <h1>Claims for {{ item.title }}</h1>
+    <a class="text-link" href="{% url 'item_detail' item.pk %}">← Back to report</a>
+</section>
+<div class="simple-list">
+    {% for claim in claims %}
+        <article class="claim-card">
+            <div class="claim-head">
+                <strong>{{ claim.claimant.username }}</strong>
+                <span class="status status-{{ claim.status|lower }}">{{ claim.get_status_display }}</span>
+            </div>
+            <p>{{ claim.message }}</p>
+            <p class="muted">Submitted {{ claim.created_at|date:"d M Y, H:i" }}</p>
+            {% if claim.status == 'PENDING' and not item.is_resolved %}
+                <div class="hero-actions">
+                    <form method="post" action="{% url 'claim_update' claim.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="APPROVED">
+                        <button class="button button-primary" type="submit">Approve claim</button>
+                    </form>
+                    <form method="post" action="{% url 'claim_update' claim.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="REJECTED">
+                        <button class="button button-light" type="submit">Reject</button>
+                    </form>
+                </div>
+            {% endif %}
+        </article>
+    {% empty %}
+        <p>No one has submitted a claim for this report yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}
