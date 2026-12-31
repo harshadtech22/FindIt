@@ -74,7 +74,7 @@ def item_create(request):
     })
 
 @login_required
-def item_updated(request, pk):
+def item_update(request, pk):
     item = get_object_or_404(Item, pk=pk, owner=request.user)
     form = ItemsForm(request.POST or None, request.FILES or None, instance=item)
     if request.method == "POST" and form.is_valid():

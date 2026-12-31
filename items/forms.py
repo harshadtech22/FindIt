@@ -2,7 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from .models import Item, Claim
 
-class ItemsForm(forms.ModelsForm):
+class ItemsForm(forms.ModelForm):
     class Meta:
         model = Item
         fields = [
@@ -10,7 +10,7 @@ class ItemsForm(forms.ModelsForm):
             "title",
             "category",
             "description",
-            "loaction",
+            "location",
             "event_date",
             "image",
         ]
